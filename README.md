@@ -6,12 +6,7 @@
 
 الـworkflow موجود في `.github/workflows/track.yml` ويعمل عند الدقيقة 17 و47 من كل ساعة، أو يدويًا من تبويب **Actions**. كل تشغيل مؤقت: يفحص الشحنة، يقارن `data/tracker.db`، يرسل Discord عند وجود تغيير، ثم يحفظ قاعدة البيانات في commit جديد.
 
-الـrepository الموصى به Private. على GitHub أضف Repository Secrets التالية من **Settings → Secrets and variables → Actions**:
-
-- `DISCORD_WEBHOOK_URL`: رابط Discord Webhook.
-- `EGYPTPOST_COOKIE`: قيمة Cookie الحالية من طلب المتصفح.
-
-لا تضع هذه القيم في source files أو logs. الـworkflow يمررها للـprocess فقط.
+الـrepository Private، وملف `.env` المرفوع يحتوي إعدادات التشغيل والـWebhook والـCookie المطلوبة للـworkflow. لا تجعل هذا المستودع Public ولا تشارك صلاحية الوصول إليه؛ الـWebhook والـCookie أسرار وصول.
 
 للتجربة الفورية: افتح **Actions → Egypt Post Tracking → Run workflow**. الجدولة تعمل على UTC وقد تتأخر قليلًا تحت ضغط GitHub. لا يوجد ضمان أن التنفيذ يحدث في نفس الثانية.
 
