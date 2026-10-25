@@ -1,0 +1,14 @@
+[Unit]
+Description=Egypt Post Discord tracking monitor
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=egyptpost
+WorkingDirectory=/opt/egyptpost-tracker
+ExecStart=/opt/egyptpost-tracker/.venv/bin/python -m tracker.app
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

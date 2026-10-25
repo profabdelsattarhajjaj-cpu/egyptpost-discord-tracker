@@ -1,0 +1,1 @@
+"""Egypt Post tracking monitor."""
