@@ -45,6 +45,12 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Keep the result of this check, but rebase it on the newest remote state
+          # before pushing so a queued/manual run cannot fail with non-fast-forward.
+          cp data/tracker.db /tmp/tracker.db.result
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/tracker.db.result data/tracker.db
           git add -f data/tracker.db
           if git diff --cached --quiet; then
             echo 'No state changes to commit.'
