@@ -175,6 +175,22 @@ def raw_event_fields(e):
     ]
     return [raw_field(label,value,inline) for label,value,inline in values if value not in (None, "")]
 
+def timeline_fields(events):
+    fields=[]
+    for index,e in enumerate(events,1):
+        r=e.raw or {}
+        date=str(r.get("date") or "")
+        clock=str(r.get("time") or "")
+        heading=" • ".join(x for x in (date,clock) if x) or f"Event {index}"
+        lines=[]
+        for label,key in (("Item Status","itemStatus"),("Main Status","mainStatus"),("Country","country"),("City","city"),("Location","location")):
+            value=r.get(key)
+            if value not in (None, ""):
+                lines.append(f"**{label}:** {value}")
+        if lines:
+            fields.append(field(f"{index}. {heading}","\n".join(lines),False))
+    return fields
+
 def env_bool(k,default=False): return os.getenv(k,str(default)).lower() in ("1","true","yes","on")
 def config():
     nums=[x.strip() for x in os.getenv("TRACKING_NUMBERS","LT148565168SG").split(",") if x.strip()]
@@ -184,18 +200,19 @@ def check_once(client,store,discord,n,initial_notify=True):
     try:
         s=client.fetch(n); old=store.state(n); changes=store.apply(s,old is None)
         latest=next((e for e in reversed(s.events) if e.raw and e.raw.get("isCurrent")), s.events[-1] if s.events else None)
+        timeline=timeline_fields(s.events)
         if old is None and initial_notify:
-            store.queue(n,"initial",embed(n,"Tracking Started",fields=[field("Current status",s.current_status,False)]+(raw_event_fields(latest) if latest else []),kind=event_kind(s.current_status)))
+            store.queue(n,"initial",embed(n,"Tracking Started",fields=[field("Current status",s.current_status,False)]+timeline,kind=event_kind(s.current_status)))
         for kind,a,b in changes:
             if kind=="status":
-                store.queue(n,f"status:{s.current_status}",embed(n,"Shipment Status Update",color=15844367,fields=[field("Previous status",a),field("Current status",b,False)]+(raw_event_fields(latest) if latest else []),kind=event_kind(b)))
+                store.queue(n,f"status:{s.current_status}",embed(n,"Shipment Status Update",color=15844367,fields=[field("Previous status",a),field("Current status",b,False)]+timeline,kind=event_kind(b)))
             else:
                 e=a
                 title="Tracking Event Updated" if kind=="event_change" else "New Tracking Event"
                 color=15105570 if kind=="event_change" else 3066993
-                store.queue(n,f"{kind}:{e.event_id}",embed(n,title,color=color,fields=[field("Current status",s.current_status,False)]+raw_event_fields(e)+[field("Detected at",now(),False)],kind="event_change" if kind=="event_change" else event_kind(s.current_status)))
+                store.queue(n,f"{kind}:{e.event_id}",embed(n,title,color=color,fields=[field("Current status",s.current_status,False)]+timeline+[field("Detected at",now(),False)],kind="event_change" if kind=="event_change" else event_kind(s.current_status)))
         if not changes and old is not None:
-            store.queue(n,f"heartbeat:{now()}",embed(n,"No New Update",desc="No change since the previous check.",color=9807270,fields=[field("Current status",s.current_status,False)]+(raw_event_fields(latest) if latest else []),kind="waiting"))
+            store.queue(n,f"heartbeat:{now()}",embed(n,"No New Update",desc="No change since the previous check.",color=9807270,fields=[field("Current status",s.current_status,False)]+timeline,kind="waiting"))
         for i,tn,payload,attempts in store.pending():
             try: discord.send(json.loads(payload)); store.delivered(i)
             except Exception as e: store.outbox_fail(i,e); LOG.warning("Discord delivery failed for outbox %s: %s",i,e)
