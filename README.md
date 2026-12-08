@@ -1,29 +1,30 @@
-# Egypt Post Discord Tracker
+# QORVA website
 
-متابع شحنة البريد المصري `LT148565168SG` ويرسل Discord Embed منظم عند تغيّر الحالة أو ظهور حدث جديد. يعمل محليًا، أو كـGitHub Actions مجدول كل 30 دقيقة بدون سيرفر دائم.
+A responsive, single-page agency website built with plain HTML, CSS and JavaScript. No build step or package installation is required.
 
-## GitHub Actions — التشغيل المجاني
+## Run locally
 
-الـworkflow موجود في `.github/workflows/track.yml` ويعمل عند الدقيقة 17 و47 من كل ساعة، أو يدويًا من تبويب **Actions**. كل تشغيل مؤقت: يفحص الشحنة، يقارن `data/tracker.db`، يرسل Discord عند وجود تغيير، ثم يحفظ قاعدة البيانات في commit جديد.
+Open `index.html` in a browser, or serve this directory with any static file server.
 
-الـrepository Private، وملف `.env` المرفوع يحتوي إعدادات التشغيل والـWebhook والـCookie المطلوبة للـworkflow. لا تجعل هذا المستودع Public ولا تشارك صلاحية الوصول إليه؛ الـWebhook والـCookie أسرار وصول.
+## What's included
 
-للتجربة الفورية: افتح **Actions → Egypt Post Tracking → Run workflow**. الجدولة تعمل على UTC وقد تتأخر قليلًا تحت ضغط GitHub. لا يوجد ضمان أن التنفيذ يحدث في نفس الثانية.
+- A high-contrast editorial hero with animated orbital artwork and scroll progress.
+- Six service sections with individual colour systems and purpose-built CSS visuals: AI, cybersecurity, web/software, data, SEO and infrastructure.
+- Capability gallery with working category filters. All gallery items are labelled as studies/concepts, not client case studies.
+- Scroll-triggered reveals, motion details, responsive navigation and reduced-motion support.
+- A four-stage delivery process, studio positioning and accessible FAQ accordion.
+- A three-step project brief form with validation.
 
-## التشغيل المحلي
+## Before publishing
 
-```bash
-cp .env.example .env
-python3 -m unittest discover -s tests -v
-python3 -m tracker.app
-# فحص واحد مثل GitHub Actions:
-python3 -m tracker.app --once
-```
+1. Confirm the final brand name, positioning and service list.
+2. Add the real business email in `script.js` in the `QORVA_EMAIL` setting (currently blank). The form currently opens a prefilled email draft; it does not send or store submissions.
+3. Add the real domain to canonical and social metadata when known.
+4. Add only approved team biographies, client names, testimonials, project screenshots and measurable results. The current interface uses original CSS concept visuals and does not claim client outcomes.
+5. Connect the form to a backend or form provider if you want enquiries delivered automatically.
 
-## سلوك التغييرات
+## Files
 
-الرسائل تفرق بين `Shipment Status Update` و`New Tracking Event` و`Tracking Event Updated`. تغيير وقت أو مكان نفس الحدث ينتج fingerprint جديدًا ورسالة مستقلة. الرسائل تستخدم ألوانًا وthumbnails مختلفة حسب نوع التغيير.
-
-## ملاحظة عن مصر Post
-
-العميل يستخدم الطلب الفعلي إلى `https://egyptpost.gov.eg/ar-EG/TrackTrace/GetShipmentDetails?barcode=...` مع headers وCookie قابلة للتهيئة. إذا انتهت Cookie أو حُجب IP الخاص بـGitHub Actions، سيفشل التشغيل ويحافظ على آخر state بدون إرسال نتيجة وهمية. حدّث `EGYPTPOST_COOKIE` في Secrets عند الحاجة.
+- `index.html` — page structure, copy, metadata and form.
+- `styles.css` — visual system, responsive layouts, illustrations and animation.
+- `script.js` — navigation, scroll effects, gallery filters, FAQ and enquiry flow.

@@ -1,7 +1,0 @@
-{
-  "Status": "In Transit",
-  "Events": [
-    {"Code": "RCV", "Description": "Item received", "Date": "2026-10-20 10:15", "Location": "Cairo"},
-    {"Code": "DSP", "Description": "Dispatched to destination", "Date": "2026-10-22 08:00", "Location": "Giza"}
-  ]
-}

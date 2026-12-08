@@ -1,6 +1,0 @@
-.env
-data/*.db
-data/*.db-*
-logs/*
-__pycache__/
-*.pyc
