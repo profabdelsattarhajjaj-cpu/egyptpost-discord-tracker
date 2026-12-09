@@ -6,6 +6,21 @@
   const nav = document.querySelector('.main-nav');
   const progress = document.querySelector('.scroll-progress span');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const intro = document.querySelector('.intro-loader');
+  const skipIntro = document.querySelector('.skip-intro');
+  const closeIntro = () => {
+    document.body.classList.remove('is-loading');
+    intro?.classList.add('is-done');
+    window.setTimeout(() => intro?.remove(), 900);
+    skipIntro?.remove();
+  };
+  if (intro) {
+    if (reduceMotion) closeIntro();
+    else {
+      const finishIntro = window.setTimeout(closeIntro, 2350);
+      skipIntro?.addEventListener('click', () => { window.clearTimeout(finishIntro); closeIntro(); });
+    }
+  }
 
   toggle?.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
@@ -73,9 +88,17 @@
       stepLabel.textContent = `0${current} / 03`;
       feedback.textContent = '';
     };
+    const serviceChecks = [...form.querySelectorAll('input[name="service"]')];
+    const selectedCount = form.querySelector('.selected-count');
+    const updateSelectedCount = () => {
+      const total = serviceChecks.filter(input => input.checked).length;
+      if (selectedCount) selectedCount.textContent = `${total} ${total === 1 ? 'area' : 'areas'} selected`;
+    };
+    serviceChecks.forEach(input => input.addEventListener('change', updateSelectedCount));
+    updateSelectedCount();
     form.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => {
       if (current === 1 && !form.querySelector('input[name="service"]:checked')) {
-        feedback.textContent = 'Choose the closest match to continue.';
+        feedback.textContent = 'Select at least one area to continue.';
         return;
       }
       if (current === 2 && !form.querySelector('#projectDetails').value.trim()) {
@@ -90,10 +113,12 @@
       const name = form.querySelector('#clientName');
       const email = form.querySelector('#clientEmail');
       if (!name.reportValidity() || !email.reportValidity()) return;
-      const service = form.querySelector('input[name="service"]:checked')?.value || 'Not specified';
+      const service = serviceChecks.filter(input => input.checked).map(input => input.value).join(', ') || 'Not specified';
       const details = form.querySelector('#projectDetails').value.trim();
+      const contactMethod = form.querySelector('#contactMethod')?.value || 'Email';
+      const contactHandle = form.querySelector('#contactHandle')?.value.trim() || 'Not provided';
       const subject = encodeURIComponent(`QORVA project enquiry — ${service}`);
-      const body = encodeURIComponent(`Hi QORVA,\n\nI'm ${name.value.trim()}.\nEmail: ${email.value.trim()}\nProject: ${service}\n\nA little about it:\n${details}\n\nSent from the QORVA website.`);
+      const body = encodeURIComponent(`Hi QORVA,\n\nI'm ${name.value.trim()}.\nEmail: ${email.value.trim()}\nProject: ${service}\nPreferred contact: ${contactMethod}\nContact detail: ${contactHandle}\n\nA little about it:\n${details}\n\nSent from the QORVA website.`);
       feedback.textContent = 'Your email app will open with the project brief ready. Review it before sending.';
       window.location.href = `mailto:${encodeURIComponent(QORVA_EMAIL)}?subject=${subject}&body=${body}`;
     });
