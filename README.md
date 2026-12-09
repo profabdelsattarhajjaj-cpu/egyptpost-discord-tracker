@@ -33,6 +33,6 @@ Open `index.html` in a browser, or serve this directory with any static file ser
 ## Motion and contact settings
 
 - The opening QORVA sequence is built into the page and can be skipped. It respects `prefers-reduced-motion`.
-- Four self-contained animated SVG illustrations live in `assets/` and are used in the capabilities section. They scale responsively and add motion without loading third-party image services.
+- The capabilities section uses responsive CSS-built interface, security radar, workflow and data visuals. No newly-added image assets are used.
 - The project brief accepts multiple service selections.
 - Contact channel URLs and the destination email are intentionally not fabricated. Set `QORVA_EMAIL` in `script.js` and add verified WhatsApp / LinkedIn URLs to the contact options before publishing.
