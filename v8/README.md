@@ -40,3 +40,8 @@ Open `index.html` in a browser, or serve this directory with any static file ser
 
 ## v7 visual update
 The visual system is now monochrome: black, white and neutral greys across the full site. Green/blue accent colors have been removed from the CSS palette and artwork. The capability illustrations are CSS-built and animated; no new raster/SVG stock images are included.
+
+
+## v8 visual direction
+
+Reworked as a strict black-and-white editorial system: Archivo display typography, DM Sans body copy, IBM Plex Mono utility labels, oversized type, hard-edged forms, alternating black/white sections, and high-contrast capability artwork. No grey palette or colour accents.
